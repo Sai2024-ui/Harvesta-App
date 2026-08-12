@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [role, setRole] = useState("user");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     ownerName: "",
     email: "",
@@ -68,10 +69,15 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Something went wrong");
+        throw new Error(data.message || data.error || "Something went wrong");
       }
 
-      router.push("/login?registered=true");
+      if (role === "store") {
+        router.push("/dashboard");
+      } else {
+        router.push("/");
+      }
+      router.refresh();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,7 +147,7 @@ export default function RegisterPage() {
         )}
 
         <Input
-          label="Email Address"
+          label={role === "store" ? "Store Email Address" : "Email Address"}
           id="email"
           name="email"
           type="email"
@@ -154,7 +160,7 @@ export default function RegisterPage() {
           label="Password"
           id="password"
           name="password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           value={formData.password}
           onChange={handleChange}
           placeholder="••••••••"
@@ -164,12 +170,22 @@ export default function RegisterPage() {
           label="Confirm Password"
           id="confirmPassword"
           name="confirmPassword"
-          type="password"
+          type={showPassword ? "text" : "password"}
           value={formData.confirmPassword}
           onChange={handleChange}
           placeholder="••••••••"
           required
         />
+
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-neutral-600 select-none">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+            className="rounded text-primary-600 focus:ring-primary-500 border-neutral-300 w-4 h-4"
+          />
+          <span>Show Password</span>
+        </label>
 
         <div className="border-t border-neutral-200 pt-4 mt-2 flex flex-col gap-4">
           <h3 className="text-sm font-bold text-neutral-800">Address Details</h3>

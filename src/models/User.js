@@ -13,6 +13,12 @@ const UserSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    phone: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
     password: {
       type: String,
       required: [true, 'Please provide a password'],
@@ -26,6 +32,17 @@ const UserSchema = new mongoose.Schema(
     isVerified: {
       type: Boolean,
       default: false,
+    },
+    avatar: {
+      type: String,
+      default: '',
+    },
+    notifications: {
+      emailNotifications: { type: Boolean, default: true },
+      orderNotifications: { type: Boolean, default: true },
+      stockAlerts: { type: Boolean, default: true },
+      promotionalUpdates: { type: Boolean, default: false },
+      aiSuggestions: { type: Boolean, default: true },
     },
   },
   {

@@ -8,10 +8,10 @@ import { cookies } from 'next/headers';
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { email, password, role } = body;
+    const { email, password } = body;
 
-    if (!email || !password || !role) {
-      return NextResponse.json({ error: 'Please provide email, password, and role' }, { status: 400 });
+    if (!email || !password) {
+      return NextResponse.json({ error: 'Please provide email and password' }, { status: 400 });
     }
 
     await connectDB();
@@ -20,10 +20,6 @@ export async function POST(req) {
     
     if (!user) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
-    }
-
-    if (user.role !== role) {
-      return NextResponse.json({ error: 'Invalid role for this account' }, { status: 401 });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);

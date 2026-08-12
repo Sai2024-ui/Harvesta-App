@@ -9,7 +9,6 @@ import Button from "@/components/ui/Button";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = useState("user");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [formData, setFormData] = useState({
@@ -33,7 +32,6 @@ export default function LoginPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          role,
           email: formData.email,
           password: formData.password,
         }),
@@ -45,7 +43,7 @@ export default function LoginPage() {
         throw new Error(data.error || "Login failed");
       }
 
-      if (role === "store") {
+      if (data.user?.role === "store") {
         router.push("/dashboard");
       } else {
         router.push("/");
@@ -71,31 +69,6 @@ export default function LoginPage() {
           {error}
         </div>
       )}
-
-      <div className="flex gap-4 mb-6">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="radio"
-            name="role"
-            value="user"
-            checked={role === "user"}
-            onChange={(e) => setRole(e.target.value)}
-            className="text-primary-600 focus:ring-primary-500"
-          />
-          <span className="text-sm font-semibold">Customer</span>
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="radio"
-            name="role"
-            value="store"
-            checked={role === "store"}
-            onChange={(e) => setRole(e.target.value)}
-            className="text-primary-600 focus:ring-primary-500"
-          />
-          <span className="text-sm font-semibold">Store Partner</span>
-        </label>
-      </div>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <Input

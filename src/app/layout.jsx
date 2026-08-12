@@ -13,11 +13,15 @@ export const metadata = {
   keywords: ["agriculture", "marketplace", "farming", "organic", "harvest", "crops"],
 };
 
+import { ToastProvider } from "@/context/ToastContext";
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${outfit.variable} h-full antialiased`}>
       <body className="font-sans min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
-        {children}
+        <ToastProvider>
+          {children}
+        </ToastProvider>
       </body>
     </html>
   );

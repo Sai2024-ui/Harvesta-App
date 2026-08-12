@@ -1,9 +1,37 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Link from "next/link";
 
 export default function HomePage() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user || null);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        console.error("Error fetching user on home page:", err);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchUser();
+  }, []);
+
+  const isFarmer = user?.role === "farmer" || user?.role === "store";
+
   return (
     <div className="flex-1 flex flex-col">
       {/* Hero Section */}
@@ -14,18 +42,37 @@ export default function HomePage() {
             Marketplace Overview
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight max-w-3xl leading-none">
-            Home
+            {isFarmer ? "Welcome back to Harvesta." : "Home"}
           </h1>
           <p className="text-lg sm:text-xl text-emerald-100 max-w-2xl font-light">
-            Welcome to the Harvesta marketplace. Discover premium organic products directly sourced from local farms.
+            {isFarmer
+              ? "Manage your farm and grow your business from the dashboard."
+              : "Welcome to the Harvesta marketplace. Discover premium organic products directly sourced from local farms."}
           </p>
           <div className="flex gap-4 mt-2">
-            <Link href="/products" className="inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 bg-accent-500 hover:bg-accent-600 text-white shadow-sm focus:ring-accent-400 px-6 py-3 text-lg active:scale-[0.98]">
-              Explore Products
-            </Link>
-            <Link href="/stores" className="inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 border border-emerald-500/40 bg-transparent text-white hover:bg-emerald-800/40 px-6 py-3 text-lg active:scale-[0.98]">
-              Browse Stores
-            </Link>
+            {isFarmer ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 bg-accent-500 hover:bg-accent-600 text-white shadow-sm focus:ring-accent-400 px-6 py-3 text-lg active:scale-[0.98]"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/products"
+                  className="inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 bg-accent-500 hover:bg-accent-600 text-white shadow-sm focus:ring-accent-400 px-6 py-3 text-lg active:scale-[0.98]"
+                >
+                  Explore Products
+                </Link>
+                <Link
+                  href="/stores"
+                  className="inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 border border-emerald-500/40 bg-transparent text-white hover:bg-emerald-800/40 px-6 py-3 text-lg active:scale-[0.98]"
+                >
+                  Browse Stores
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

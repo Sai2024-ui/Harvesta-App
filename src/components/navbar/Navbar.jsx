@@ -1,23 +1,81 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Stores", href: "/stores" },
-    { name: "Products", href: "/products" },
-    { name: "Cart", href: "/cart", isBadge: true },
-    { name: "Your Orders", href: "/orders" },
-    { name: "Wishlist", href: "/wishlist" },
-    { name: "AI Assistant", href: "/ai", isSpark: true },
-    { name: "Profile", href: "/profile" },
-  ];
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user || null);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        console.error("Error fetching user:", err);
+        setUser(null);
+      }
+    };
+
+    fetchUser();
+    setDropdownOpen(false);
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setDropdownOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
+
+  // Define nav links depending on authentication role
+  let navLinks = [];
+
+  if (!user) {
+    // Guest Navbar
+    navLinks = [
+      { name: "Home", href: "/" },
+      { name: "Stores", href: "/stores" },
+      { name: "Products", href: "/products" },
+      { name: "AI Assistant", href: "/ai", isSpark: true },
+    ];
+  } else if (user.role === "store") {
+    // Authenticated Store Navbar
+    navLinks = [
+      { name: "Dashboard", href: "/dashboard" },
+      { name: "Products", href: "/dashboard/products" },
+      { name: "Categories", href: "/dashboard/categories" },
+      { name: "Orders", href: "/dashboard/orders" },
+      { name: "Analytics", href: "/dashboard/analytics" },
+      { name: "Settings", href: "/dashboard/settings" },
+    ];
+  } else {
+    // Authenticated Customer Navbar
+    navLinks = [
+      { name: "Home", href: "/" },
+      { name: "Stores", href: "/stores" },
+      { name: "Products", href: "/products" },
+      { name: "Cart", href: "/cart", isBadge: true },
+      { name: "Your Orders", href: "/orders" },
+      { name: "Wishlist", href: "/wishlist" },
+      { name: "AI Assistant", href: "/ai", isSpark: true },
+    ];
+  }
 
   return (
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-neutral-100 shadow-xs">
@@ -84,20 +142,69 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Right actions (Login/Register shortcuts) */}
+          {/* Right actions */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-xs transition-all hover:shadow-md active:scale-95"
-            >
-              Register
-            </Link>
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="px-3.5 py-2 rounded-xl text-sm font-semibold text-neutral-700 hover:text-neutral-900 bg-neutral-50 hover:bg-neutral-100 flex items-center gap-1.5 transition-all border border-neutral-200/80 cursor-pointer select-none"
+                >
+                  <span>{user.ownerName || "Account"}</span>
+                  <svg
+                    className={`w-4 h-4 text-neutral-500 transition-transform duration-200 ${
+                      dropdownOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-neutral-100 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="px-4 py-2.5 border-b border-neutral-100">
+                      <p className="text-sm font-bold text-neutral-800 truncate">{user.ownerName}</p>
+                      <p className="text-xs text-neutral-500 truncate">{user.email}</p>
+                    </div>
+                    <Link
+                      href={user?.role === "farmer" || user?.role === "store" ? "/dashboard/profile" : "/profile"}
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 font-medium transition-colors"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition-colors border-t border-neutral-100 cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-xs transition-all hover:shadow-md active:scale-95"
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -176,20 +283,47 @@ export default function Navbar() {
               );
             })}
             <div className="pt-4 pb-2 border-t border-neutral-100 mt-2 px-4 flex flex-col gap-2">
-              <Link
-                href="/login"
-                onClick={() => setIsOpen(false)}
-                className="w-full text-center py-2.5 border border-neutral-200 text-neutral-700 font-medium rounded-xl hover:bg-neutral-50 transition-colors"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setIsOpen(false)}
-                className="w-full text-center py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl shadow-xs transition-colors"
-              >
-                Register
-              </Link>
+              {user ? (
+                <>
+                  <div className="px-2 py-1.5 border-b border-neutral-100 mb-1">
+                    <p className="text-sm font-bold text-neutral-800">{user.ownerName}</p>
+                    <p className="text-xs text-neutral-500 truncate">{user.email}</p>
+                  </div>
+                  <Link
+                    href={user?.role === "farmer" || user?.role === "store" ? "/dashboard/profile" : "/profile"}
+                    onClick={() => setIsOpen(false)}
+                    className="w-full text-center py-2.5 border border-neutral-200 text-neutral-700 font-medium rounded-xl hover:bg-neutral-50 transition-colors"
+                  >
+                    Profile
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setIsOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full text-center py-2.5 bg-red-50 text-red-600 font-medium rounded-xl hover:bg-red-100 transition-colors"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full text-center py-2.5 border border-neutral-200 text-neutral-700 font-medium rounded-xl hover:bg-neutral-50 transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full text-center py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl shadow-xs transition-colors"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

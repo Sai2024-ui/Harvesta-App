@@ -23,11 +23,10 @@ export default function Input({
         name={id}
         placeholder={placeholder}
         required={required}
-        className={`w-full px-4 py-2.5 rounded-xl border bg-white text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 transition-all duration-200 ${
-          error
+        className={`w-full px-4 py-2.5 rounded-xl border bg-white text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 transition-all duration-200 ${error
             ? "border-red-300 focus:ring-red-200 focus:border-red-500"
             : "border-neutral-200 focus:ring-primary-200 focus:border-primary-500"
-        }`}
+          }`}
         {...props}
       />
       {error && <span className="text-xs text-red-600 font-medium">{error}</span>}

@@ -1,31 +1,58 @@
 import mongoose from 'mongoose';
 
+const ShippingAddressSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, required: true },
+    phone: { type: String, required: true },
+    addressLine: { type: String, required: true },
+    area: { type: String, default: '' },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pincode: { type: String, required: true },
+    isDefault: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
 const UserProfileSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      unique: true,
+    },
+    avatar: {
+      type: String,
+      default: '',
+    },
+    phone: {
+      type: String,
+      default: '',
     },
     addressLine: {
       type: String,
-      required: [true, 'Please provide an address line'],
+      default: '',
     },
     area: {
       type: String,
-      required: [true, 'Please provide an area'],
+      default: '',
     },
     city: {
       type: String,
-      required: [true, 'Please provide a city'],
+      default: '',
     },
     state: {
       type: String,
-      required: [true, 'Please provide a state'],
+      default: '',
     },
     pincode: {
       type: String,
-      required: [true, 'Please provide a pincode'],
+      default: '',
+    },
+    addresses: {
+      type: [ShippingAddressSchema],
+      default: [],
     },
   },
   {
