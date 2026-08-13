@@ -9,7 +9,6 @@ export async function askClovy(formData) {
   try {
     const baseUrl =
       process.env.NEXT_PUBLIC_BRAIN2_API ||
-      process.env.BRAIN2_API ||
       "http://localhost:5000";
 
     const res = await fetch(`${baseUrl}/api/ai`, {
@@ -20,7 +19,7 @@ export async function askClovy(formData) {
     if (!res.ok) {
       throw new Error(`Clovy AI service error (HTTP ${res.status})`);
     }
-
+    console.log(`Url: ${baseUrl}/api/ai`);
     const data = await res.json();
     return data;
   } catch (error) {

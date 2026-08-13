@@ -17,6 +17,7 @@ export default function ChatWindow() {
   const [lastRequest, setLastRequest] = useState(null);
 
   const messagesEndRef = useRef(null);
+  const AI_SERVICE_URL = process.env.NEXT_PUBLIC_BRAIN2_API;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -90,7 +91,7 @@ export default function ChatWindow() {
       const errorMessage = {
         id: `err-${Date.now()}`,
         sender: "assistant",
-        text: "Unable to connect to Clovy AI service. Please verify backend service at http://localhost:5000 and try again.",
+        text: `Unable to connect to Clovy AI service. Please verify backend service at ${AI_SERVICE_URL} and try again.`,
         isError: true,
         timestamp: getCurrentTimestamp(),
       };
