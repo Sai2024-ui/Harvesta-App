@@ -1,4 +1,5 @@
 import Order from '@/models/Order';
+import Store from '@/models/Store';
 
 /**
  * Splits a customer's multi-store cart items into separate Order documents per storeId.
@@ -54,7 +55,13 @@ export async function createStoreSplitOrders({ userId, customerName, cartItems, 
 
   for (const [storeId, items] of storeGroups.entries()) {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const deliveryCharge = 50;
+
+    const storeDoc = await Store.findById(storeId);
+    const configuredDeliveryCharge = typeof storeDoc?.deliveryCharge === 'number' ? storeDoc.deliveryCharge : 0;
+    const freeDeliveryAbove = typeof storeDoc?.freeDeliveryAbove === 'number' ? storeDoc.freeDeliveryAbove : 0;
+
+    const isFreeDelivery = freeDeliveryAbove > 0 && subtotal >= freeDeliveryAbove;
+    const deliveryCharge = isFreeDelivery ? 0 : configuredDeliveryCharge;
     const platformFee = 0;
     const grandTotal = subtotal + deliveryCharge + platformFee;
 

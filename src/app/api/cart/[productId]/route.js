@@ -29,13 +29,14 @@ async function getPopulatedCart(userId) {
     populate: {
       path: 'storeId',
       model: Store,
-      select: 'storeName city area logo',
+      select: 'storeName city area logo deliveryCharge freeDeliveryAbove minimumOrder',
     },
   });
 
   if (!cart) {
     return {
       items: [],
+      stores: [],
       subtotal: 0,
       deliveryCharge: 0,
       platformFee: 0,
@@ -48,8 +49,19 @@ async function getPopulatedCart(userId) {
   const formattedItems = validItems.map((item) => {
     const prod = item.productId;
     const store = prod.storeId;
+    const storeIdStr = store?._id ? store._id.toString() : item.storeId ? item.storeId.toString() : null;
+    const storeNameStr = store?.storeName || 'Farm Store';
+    const storeDeliveryCharge = typeof store?.deliveryCharge === 'number' ? store.deliveryCharge : 0;
+    const storeFreeDeliveryAbove = typeof store?.freeDeliveryAbove === 'number' ? store.freeDeliveryAbove : 0;
+    const storeMinimumOrder = typeof store?.minimumOrder === 'number' ? store.minimumOrder : 0;
+
     return {
       productId: prod._id.toString(),
+      storeId: storeIdStr,
+      storeName: storeNameStr,
+      storeDeliveryCharge,
+      storeFreeDeliveryAbove,
+      storeMinimumOrder,
       name: prod.name,
       price: prod.price,
       unit: prod.unit || 'kg',
@@ -57,23 +69,52 @@ async function getPopulatedCart(userId) {
       category: typeof prod.category === 'string' ? prod.category : prod.category?.name || 'General',
       stockQuantity: prod.stockQuantity,
       isAvailable: prod.isAvailable !== false && prod.stockQuantity > 0,
-      storeName: store?.storeName || 'Farm Store',
-      storeId: store?._id ? store._id.toString() : null,
       quantity: item.quantity,
     };
   });
+
+  // Group items by storeId
+  const storeMap = new Map();
+  formattedItems.forEach((item) => {
+    const key = item.storeId || item.storeName;
+    if (!storeMap.has(key)) {
+      storeMap.set(key, {
+        storeId: item.storeId,
+        storeName: item.storeName,
+        deliveryCharge: item.storeDeliveryCharge,
+        freeDeliveryAbove: item.storeFreeDeliveryAbove,
+        minimumOrder: item.storeMinimumOrder,
+        items: [],
+        subtotal: 0,
+        calculatedDeliveryCharge: 0,
+      });
+    }
+    const group = storeMap.get(key);
+    group.items.push(item);
+    group.subtotal += item.price * item.quantity;
+  });
+
+  let totalDeliveryCharge = 0;
+  storeMap.forEach((group) => {
+    const isFreeDelivery = group.freeDeliveryAbove > 0 && group.subtotal >= group.freeDeliveryAbove;
+    group.calculatedDeliveryCharge = isFreeDelivery ? 0 : group.deliveryCharge;
+    totalDeliveryCharge += group.calculatedDeliveryCharge;
+  });
+
+  const stores = Array.from(storeMap.values());
 
   const subtotal = formattedItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const deliveryCharge = formattedItems.length > 0 ? 50 : 0;
+  const deliveryCharge = stores.length > 0 ? totalDeliveryCharge : 0;
   const platformFee = 0;
   const grandTotal = subtotal + deliveryCharge + platformFee;
 
   return {
     cartId: cart._id.toString(),
     items: formattedItems,
+    stores,
     subtotal,
     deliveryCharge,
     platformFee,

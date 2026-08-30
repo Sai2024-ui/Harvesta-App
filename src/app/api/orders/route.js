@@ -122,7 +122,7 @@ export async function POST(req) {
       populate: {
         path: 'storeId',
         model: Store,
-        select: 'storeName city area logo',
+        select: 'storeName city area logo deliveryCharge freeDeliveryAbove minimumOrder',
       },
     });
 
@@ -156,10 +156,13 @@ export async function POST(req) {
       if (!storeIdStr) return;
 
       if (!storeGroups.has(storeIdStr)) {
-        storeGroups.set(storeIdStr, []);
+        storeGroups.set(storeIdStr, {
+          items: [],
+          storeObj: prod.storeId && typeof prod.storeId === 'object' ? prod.storeId : null,
+        });
       }
 
-      storeGroups.get(storeIdStr).push({
+      storeGroups.get(storeIdStr).items.push({
         productId: prod._id,
         name: prod.name,
         quantity: item.quantity,
@@ -179,12 +182,23 @@ export async function POST(req) {
     // 3. Generate 1 Order document per store
     const createdOrders = [];
 
-    for (const [storeId, items] of storeGroups.entries()) {
+    for (const [storeId, group] of storeGroups.entries()) {
+      const items = group.items;
       const subtotal = items.reduce(
         (sum, item) => sum + item.price * item.quantity,
         0
       );
-      const deliveryCharge = 50;
+
+      let storeDoc = group.storeObj;
+      if (!storeDoc || typeof storeDoc.deliveryCharge !== 'number') {
+        storeDoc = await Store.findById(storeId);
+      }
+
+      const configuredDeliveryCharge = typeof storeDoc?.deliveryCharge === 'number' ? storeDoc.deliveryCharge : 0;
+      const freeDeliveryAbove = typeof storeDoc?.freeDeliveryAbove === 'number' ? storeDoc.freeDeliveryAbove : 0;
+
+      const isFreeDelivery = freeDeliveryAbove > 0 && subtotal >= freeDeliveryAbove;
+      const deliveryCharge = isFreeDelivery ? 0 : configuredDeliveryCharge;
       const platformFee = 0;
       const grandTotal = subtotal + deliveryCharge + platformFee;
 

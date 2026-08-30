@@ -72,11 +72,16 @@ export default function CartPage() {
       nextItems.forEach((item) => {
         const key = item.storeId || item.storeName;
         if (!storeMap.has(key)) {
+          const existingStore = prev.stores?.find((s) => (s.storeId || s.storeName) === key) || {};
           storeMap.set(key, {
             storeId: item.storeId,
             storeName: item.storeName,
+            deliveryCharge: item.storeDeliveryCharge ?? existingStore.deliveryCharge ?? 0,
+            freeDeliveryAbove: item.storeFreeDeliveryAbove ?? existingStore.freeDeliveryAbove ?? 0,
+            minimumOrder: item.storeMinimumOrder ?? existingStore.minimumOrder ?? 0,
             items: [],
             subtotal: 0,
+            calculatedDeliveryCharge: 0,
           });
         }
         const group = storeMap.get(key);
@@ -84,8 +89,14 @@ export default function CartPage() {
         group.subtotal += item.price * item.quantity;
       });
 
+      let nextDelivery = 0;
+      storeMap.forEach((group) => {
+        const isFree = group.freeDeliveryAbove > 0 && group.subtotal >= group.freeDeliveryAbove;
+        group.calculatedDeliveryCharge = isFree ? 0 : group.deliveryCharge;
+        nextDelivery += group.calculatedDeliveryCharge;
+      });
+
       const nextSubtotal = nextItems.reduce((acc, i) => acc + i.price * i.quantity, 0);
-      const nextDelivery = nextItems.length > 0 ? 50 : 0;
       const nextTotal = nextSubtotal + nextDelivery;
 
       return {
@@ -136,11 +147,16 @@ export default function CartPage() {
       nextItems.forEach((item) => {
         const key = item.storeId || item.storeName;
         if (!storeMap.has(key)) {
+          const existingStore = prev.stores?.find((s) => (s.storeId || s.storeName) === key) || {};
           storeMap.set(key, {
             storeId: item.storeId,
             storeName: item.storeName,
+            deliveryCharge: item.storeDeliveryCharge ?? existingStore.deliveryCharge ?? 0,
+            freeDeliveryAbove: item.storeFreeDeliveryAbove ?? existingStore.freeDeliveryAbove ?? 0,
+            minimumOrder: item.storeMinimumOrder ?? existingStore.minimumOrder ?? 0,
             items: [],
             subtotal: 0,
+            calculatedDeliveryCharge: 0,
           });
         }
         const group = storeMap.get(key);
@@ -148,8 +164,14 @@ export default function CartPage() {
         group.subtotal += item.price * item.quantity;
       });
 
+      let nextDelivery = 0;
+      storeMap.forEach((group) => {
+        const isFree = group.freeDeliveryAbove > 0 && group.subtotal >= group.freeDeliveryAbove;
+        group.calculatedDeliveryCharge = isFree ? 0 : group.deliveryCharge;
+        nextDelivery += group.calculatedDeliveryCharge;
+      });
+
       const nextSubtotal = nextItems.reduce((acc, i) => acc + i.price * i.quantity, 0);
-      const nextDelivery = nextItems.length > 0 ? 50 : 0;
       const nextTotal = nextSubtotal + nextDelivery;
 
       return {
@@ -200,9 +222,9 @@ export default function CartPage() {
   const items = cart.items || [];
   const stores = cart.stores || [];
   const subtotal = cart.subtotal || 0;
-  const deliveryCharge = cart.deliveryCharge || (items.length > 0 ? 50 : 0);
+  const deliveryCharge = cart.deliveryCharge ?? 0;
   const platformFee = cart.platformFee || 0;
-  const grandTotal = cart.grandTotal || subtotal + deliveryCharge + platformFee;
+  const grandTotal = cart.grandTotal ?? (subtotal + deliveryCharge + platformFee);
 
   return (
     <div className="py-12 px-4 max-w-7xl mx-auto w-full sm:px-6 lg:px-8 flex-1 flex flex-col gap-8">

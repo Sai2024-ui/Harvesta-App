@@ -28,8 +28,7 @@ export default function Navbar() {
     };
 
     fetchUser();
-    setDropdownOpen(false);
-  }, [pathname]);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -52,6 +51,7 @@ export default function Navbar() {
       { name: "Home", href: "/" },
       { name: "Stores", href: "/stores" },
       { name: "Products", href: "/products" },
+      { name: "About", href: "/about" },
       { name: "AI Assistant", href: "/ai", isSpark: true },
     ];
   } else if (user.role === "store") {
@@ -73,6 +73,7 @@ export default function Navbar() {
       { name: "Cart", href: "/cart", isBadge: true },
       { name: "Your Orders", href: "/orders" },
       { name: "Wishlist", href: "/wishlist" },
+      { name: "About", href: "/about" },
       { name: "AI Assistant", href: "/ai", isSpark: true },
     ];
   }

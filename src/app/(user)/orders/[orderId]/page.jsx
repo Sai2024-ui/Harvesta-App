@@ -327,7 +327,7 @@ export default function OrderDetailsPage({ params }) {
               <div className="flex justify-between text-neutral-600 font-medium">
                 <span>Delivery Charge</span>
                 <span className="font-bold text-neutral-900">
-                  ₹{Number(order.deliveryCharge || 50).toFixed(2)}
+                  ₹{Number(order.deliveryCharge ?? 0).toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between text-neutral-600 font-medium">

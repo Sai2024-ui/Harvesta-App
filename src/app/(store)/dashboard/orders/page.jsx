@@ -350,7 +350,7 @@ export default function FarmerOrdersDashboard() {
                         </div>
                         <div>
                           <span className="text-neutral-400">Delivery: </span>
-                          <strong className="text-neutral-800">₹{Number(order.deliveryCharge || 50).toFixed(2)}</strong>
+                          <strong className="text-neutral-800">₹{Number(order.deliveryCharge ?? 0).toFixed(2)}</strong>
                         </div>
                         <div>
                           <span className="text-neutral-400">Total: </span>
@@ -547,7 +547,7 @@ export default function FarmerOrdersDashboard() {
               </div>
               <div className="flex justify-between text-neutral-600">
                 <span>Delivery Charge</span>
-                <span className="font-bold text-neutral-900">₹{Number(selectedOrder.deliveryCharge || 50).toFixed(2)}</span>
+                <span className="font-bold text-neutral-900">₹{Number(selectedOrder.deliveryCharge ?? 0).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-neutral-600">
                 <span>Platform Fee</span>

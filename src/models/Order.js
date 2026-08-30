@@ -82,7 +82,7 @@ const OrderSchema = new mongoose.Schema(
     },
     deliveryCharge: {
       type: Number,
-      default: 50,
+      default: 0,
     },
     platformFee: {
       type: Number,

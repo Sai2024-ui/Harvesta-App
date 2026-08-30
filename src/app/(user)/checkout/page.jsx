@@ -131,9 +131,9 @@ export default function CheckoutPage() {
   const items = cart.items || [];
   const stores = cart.stores || [];
   const subtotal = cart.subtotal || 0;
-  const deliveryCharge = cart.deliveryCharge || (items.length > 0 ? 50 : 0);
+  const deliveryCharge = cart.deliveryCharge ?? 0;
   const platformFee = cart.platformFee || 0;
-  const grandTotal = cart.grandTotal || subtotal + deliveryCharge + platformFee;
+  const grandTotal = cart.grandTotal ?? (subtotal + deliveryCharge + platformFee);
 
   if (items.length === 0) {
     return (
